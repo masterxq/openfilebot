@@ -4,6 +4,8 @@ import static org.junit.Assume.*;
 import static org.junit.Assert.*;
 
 import java.io.File;
+import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
 import org.junit.Test;
@@ -55,6 +57,25 @@ public class MediaInfoTest {
 	public void openDiacriticalMarks() throws Exception {
 		testSampleFile("Español");
 		testSampleFile("Österreichisch");
+	}
+
+	@Test
+	public void streamCount() throws Exception {
+		MediaInfo mi = new MediaInfo().open(getSampleFile("English"));
+
+		assertEquals(1, mi.streamCount(StreamKind.General));
+		assertEquals(1, mi.streamCount(StreamKind.Video));
+		assertEquals(1, mi.streamCount(StreamKind.Audio));
+		assertEquals(0, mi.streamCount(StreamKind.Text));
+		assertTrue(mi.parameterCount(StreamKind.Audio, 0) > 0);
+	}
+
+	@Test
+	public void snapshot() throws Exception {
+		Map<StreamKind, List<Map<String, String>>> snapshot = new MediaInfo().open(getSampleFile("English")).snapshot();
+
+		assertEquals("AVC", snapshot.get(StreamKind.Video).get(0).get("Format"));
+		assertEquals("AAC", snapshot.get(StreamKind.Audio).get(0).get("Format"));
 	}
 
 }

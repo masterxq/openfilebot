@@ -96,3 +96,108 @@ jobs:
             dist/*.changes
             dist/*-portable-*.tar.gz
             dist/*-portable-*.zip
+
+  windows-portable:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Ant
+        shell: pwsh
+        run: choco install ant --no-progress -y
+
+      - name: Switch JavaFX classifier to Windows
+        shell: pwsh
+        run: |
+          (Get-Content ivy.xml -Raw).Replace('m:classifier="linux"', 'm:classifier="win"') | Set-Content ivy.xml -NoNewline
+
+      - name: Build fatjar and test classes
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://repo1.maven.org/maven2/org/apache/ivy/ivy/2.5.2/ivy-2.5.2.jar" -OutFile "ivy.jar"
+          & ant -lib ivy.jar clean resolve fatjar test-compile
+          if ($LASTEXITCODE -ne 0) { throw "ant failed with exit code $LASTEXITCODE" }
+
+      - name: Run MediaInfo tests against the bundled Windows MediaInfo.dll
+        shell: pwsh
+        run: |
+          $native = (Resolve-Path "lib/native/win32-x64").Path
+          $cp = @('build', 'build/test') + (Get-ChildItem dist/lib/*.jar | ForEach-Object FullName) + @('lib/ivy/jar/junit.jar', 'lib/ivy/jar/hamcrest-core.jar')
+          & java "-Djna.library.path=$native" "-Djna.boot.library.path=$native" '-Djna.nosys=true' -cp ($cp -join ';') org.junit.runner.JUnitCore org.openfilebot.mediainfo.MediaInfoTest
+          if ($LASTEXITCODE -ne 0) { throw "MediaInfo tests failed with exit code $LASTEXITCODE" }
+
+      - name: Build portable app-image with jpackage
+        shell: pwsh
+        run: |
+          $fatJar = Get-ChildItem dist/openfilebot_*.jar | Select-Object -First 1
+          if (-not $fatJar) { throw "Fat JAR not found" }
+
+          # jpackage on Windows only accepts numeric versions
+          $version = [regex]::Match($fatJar.BaseName, '[0-9]+(\.[0-9]+){0,2}').Value
+          $sha = '${{ github.sha }}'.Substring(0, 8)
+
+          $inputDir = "dist/jpackage-input"
+          New-Item -ItemType Directory -Path $inputDir -Force | Out-Null
+          Copy-Item $fatJar.FullName "$inputDir/openfilebot.jar" -Force
+          Copy-Item "installer/msi/logging.properties" $inputDir -Force
+          Copy-Item "lib/native/win32-x64/MediaInfo.dll" $inputDir -Force
+          Copy-Item "lib/native/win32-x64/fpcalc.exe" $inputDir -Force
+          Copy-Item "lib/native/win32-x64/jnidispatch.dll" $inputDir -Force
+          Copy-Item "lib/native/win32-x64/7-Zip-JBinding.dll" $inputDir -Force
+
+          $jpackageArgs = @(
+            '--type', 'app-image',
+            '--name', 'OpenFileBot',
+            '--dest', 'dist/app-image',
+            '--input', $inputDir,
+            '--main-jar', 'openfilebot.jar',
+            '--main-class', 'org.openfilebot.Main',
+            '--icon', 'installer/icons/shortcut.ico',
+            '--app-version', $version,
+            '--vendor', 'MasterxQ',
+            '--description', 'OpenFileBot media renamer (portable CI build)',
+            '--java-options', '-Dapplication.deployment=portable',
+            '--java-options', '-Dapplication.dir=$APPDIR\\..\\data',
+            '--java-options', '-Duser.home=$APPDIR\\..\\data',
+            '--java-options', '-Djava.io.tmpdir=$APPDIR\\..\\data\\tmp',
+            '--java-options', '-Djava.util.prefs.PreferencesFactory=org.openfilebot.util.prefs.FilePreferencesFactory',
+            '--java-options', '-Dorg.openfilebot.util.prefs.file=$APPDIR\\..\\data\\prefs.properties',
+            '--java-options', '-Djava.net.useSystemProxies=false',
+            '--java-options', '-DuseNativeShell=false',
+            '--java-options', '-DuseExtendedFileAttributes=true',
+            '--java-options', '-DuseCreationDate=false',
+            '--java-options', '-Dorg.openfilebot.AcoustID.fpcalc=$APPDIR\\fpcalc.exe',
+            '--java-options', '-Djna.library.path=$APPDIR',
+            '--java-options', '-Djna.boot.library.path=$APPDIR',
+            '--java-options', '-Djava.library.path=$APPDIR',
+            '--java-options', '-Djna.nosys=true',
+            '--java-options', '-Djna.nounpack=true',
+            '--java-options', '-Djava.util.logging.config.file=$APPDIR\\logging.properties'
+          )
+
+          & jpackage @jpackageArgs
+          if ($LASTEXITCODE -ne 0) { throw "jpackage app-image failed with exit code $LASTEXITCODE" }
+
+          $imageDir = "dist/app-image/OpenFileBot"
+          Copy-Item "installer/gpg/openfilebot.pub" $imageDir -Force
+          New-Item -ItemType Directory -Path "$imageDir/data" -Force | Out-Null
+
+          Compress-Archive -Path "$imageDir/*" -DestinationPath "dist/openfilebot_$version-$sha-portable-win64.zip" -CompressionLevel Optimal -Force
+
+      - name: Upload Windows portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: openfilebot-portable-win64-${{ github.sha }}
+          if-no-files-found: error
+          path: dist/*-portable-win64.zip
