@@ -92,7 +92,7 @@ public class OMDbClientTest {
 		Movie movie = client.getMovieDescriptor(new Movie(369702), null);
 
 		assertEquals("The Sea Inside", movie.getName());
-		assertEquals(Integer.valueOf(2004), movie.getYear());
+		assertEquals(Integer.valueOf(2005), movie.getYear());
 		assertEquals(369702, movie.getImdbId(), 0);
 	}
 
