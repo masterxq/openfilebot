@@ -955,6 +955,9 @@
 	</target>
 
 
+	<property name="test.native.dir" location="${dir.lib}/native/linux-amd64" />
+
+
 	<target name="test-compile" depends="build" description="Compile test sources">
 		<mkdir dir="${dir.test.build}" />
 
@@ -972,6 +975,8 @@
 		<mkdir dir="${dir.test.report}" />
 
 		<junit printsummary="withOutAndErr" showoutput="yes" fork="yes" forkmode="once" haltonfailure="no" haltonerror="no" timeout="600000">
+			<!-- load the bundled native libraries (libmediainfo, libzen, ...) instead of relying on system packages -->
+			<sysproperty key="jna.library.path" value="${test.native.dir}" />
 			<classpath>
 				<pathelement location="${dir.build}" />
 				<pathelement location="${dir.test.build}" />
@@ -995,6 +1000,8 @@
 		<mkdir dir="${dir.test.report}" />
 
 		<junit printsummary="withOutAndErr" showoutput="yes" fork="yes" forkmode="once" haltonfailure="yes" haltonerror="yes" timeout="600000">
+			<!-- load the bundled native libraries (libmediainfo, libzen, ...) instead of relying on system packages -->
+			<sysproperty key="jna.library.path" value="${test.native.dir}" />
 			<classpath>
 				<pathelement location="${dir.build}" />
 				<pathelement location="${dir.test.build}" />
