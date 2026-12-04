@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.9
+
+- Fixed MediaInfo returning no streams on Windows 64-bit, which left all media bindings (`{vc}`, `{ac}`, `{vf}`, `{audio}`, `{audioLanguages}`, ...) empty. The native `size_t` parameters of libmediainfo were mapped to Java `int`, and on Windows x64 `(size_t) -1` arrived as `0xFFFFFFFF`, so `Count_Get` always returned 0. Linux was not affected. (#7, #6)
+- CI now builds the Windows portable package and runs the MediaInfo tests against the bundled `MediaInfo.dll` on a Windows runner for every push.
+
 ## 0.9.8
 
 - Windows portable package is now a jpackage app-image with a bundled Java runtime (`OpenFileBot.exe`, no Java installation required). Settings, cache and temp files stay in the `data` folder next to the executable. (#5)
