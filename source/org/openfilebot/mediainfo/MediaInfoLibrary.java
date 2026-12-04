@@ -42,7 +42,7 @@ interface MediaInfoLibrary extends Library {
 	 *            full name of the file to open
 	 * @return 1 if file was opened, 0 if file was not not opened
 	 */
-	int Open(Pointer handle, WString file);
+	SizeT Open(Pointer handle, WString file);
 
 	/**
 	 * Configure or get information about MediaInfo.
@@ -60,9 +60,11 @@ interface MediaInfoLibrary extends Library {
 	 * Get all details about a file.
 	 *
 	 * @param handle
+	 * @param reserved
+	 *            reserved, must be 0
 	 * @return All details about a file in one string
 	 */
-	WString Inform(Pointer handle);
+	WString Inform(Pointer handle, SizeT reserved);
 
 	/**
 	 * Get a piece of information about a file (parameter is a string).
@@ -80,7 +82,7 @@ interface MediaInfoLibrary extends Library {
 	 *            Where to look for the parameter
 	 * @return a string about information you search, an empty string if there is a problem
 	 */
-	WString Get(Pointer handle, int streamKind, int streamNumber, WString parameter, int infoKind, int searchKind);
+	WString Get(Pointer handle, int streamKind, SizeT streamNumber, WString parameter, int infoKind, int searchKind);
 
 	/**
 	 * Get a piece of information about a file (parameter is an integer).
@@ -96,7 +98,7 @@ interface MediaInfoLibrary extends Library {
 	 *            Kind of information you want about the parameter (the text, the measure, the help...)
 	 * @return a string about information you search, an empty string if there is a problem
 	 */
-	WString GetI(Pointer handle, int streamKind, int streamNumber, int parameterIndex, int infoKind);
+	WString GetI(Pointer handle, int streamKind, SizeT streamNumber, SizeT parameterIndex, int infoKind);
 
 	/**
 	 * Count of streams of a stream kind (StreamNumber not filled), or count of piece of information in this stream.
@@ -105,10 +107,10 @@ interface MediaInfoLibrary extends Library {
 	 * @param streamKind
 	 *            Kind of stream (general, video, audio...)
 	 * @param streamNumber
-	 *            Stream number in this kind of stream (first, second...)
+	 *            Stream number in this kind of stream (first, second...), or (size_t) -1 to count the streams of the given kind
 	 * @return number of streams of the given stream kind
 	 */
-	int Count_Get(Pointer handle, int streamKind, int streamNumber);
+	SizeT Count_Get(Pointer handle, int streamKind, SizeT streamNumber);
 
 	/**
 	 * Close a file opened before with Open().
@@ -127,12 +129,12 @@ interface MediaInfoLibrary extends Library {
 	/**
 	 * Open_Buffer_Init
 	 */
-	int Open_Buffer_Init(Pointer handle, long length, long offset);
+	SizeT Open_Buffer_Init(Pointer handle, long length, long offset);
 
 	/**
 	 * Open_Buffer_Continue
 	 */
-	int Open_Buffer_Continue(Pointer handle, byte[] buffer, int size);
+	SizeT Open_Buffer_Continue(Pointer handle, byte[] buffer, SizeT size);
 
 	/**
 	 * Open_Buffer_Continue_GoTo_Get
@@ -142,6 +144,6 @@ interface MediaInfoLibrary extends Library {
 	/**
 	 * Open_Buffer_Finalize
 	 */
-	int Open_Buffer_Finalize(Pointer handle);
+	SizeT Open_Buffer_Finalize(Pointer handle);
 
 }

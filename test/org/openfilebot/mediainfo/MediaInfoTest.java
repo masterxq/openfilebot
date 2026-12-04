@@ -10,6 +10,8 @@ import java.util.Map;
 import org.apache.commons.io.FileUtils;
 import org.junit.Test;
 
+import com.sun.jna.Native;
+
 import org.openfilebot.mediainfo.MediaInfo.StreamKind;
 
 public class MediaInfoTest {
@@ -76,6 +78,13 @@ public class MediaInfoTest {
 
 		assertEquals("AVC", snapshot.get(StreamKind.Video).get(0).get("Format"));
 		assertEquals("AAC", snapshot.get(StreamKind.Audio).get(0).get("Format"));
+	}
+
+	@Test
+	public void sizeT() {
+		// (size_t) -1 must have all bits set on the native side, i.e. it must not be passed as zero-extended 32-bit int on 64-bit platforms
+		assertEquals(Native.SIZE_T_SIZE == 8 ? Long.valueOf(-1) : Integer.valueOf(-1), SizeT.MAX.toNative());
+		assertEquals(-1, SizeT.MAX.intValue());
 	}
 
 }

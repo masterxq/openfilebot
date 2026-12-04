@@ -53,7 +53,7 @@ public class MediaInfo implements Closeable {
 		}
 
 		// open via file path
-		if (0 != MediaInfoLibrary.INSTANCE.Open(handle, new WString(path))) {
+		if (0 != MediaInfoLibrary.INSTANCE.Open(handle, new WString(path)).intValue()) {
 			return this;
 		}
 		throw new IOException("Failed to open media file: " + path);
@@ -63,13 +63,17 @@ public class MediaInfo implements Closeable {
 		byte[] buffer = new byte[4 * 1024 * 1024]; // use large buffer to reduce JNA calls
 		int read = -1;
 
-		if (0 == MediaInfoLibrary.INSTANCE.Open_Buffer_Init(handle, f.length(), 0)) {
+		if (0 == MediaInfoLibrary.INSTANCE.Open_Buffer_Init(handle, f.length(), 0).intValue()) {
 			return false;
 		}
 
 		do {
 			read = f.read(buffer);
-			int result = MediaInfoLibrary.INSTANCE.Open_Buffer_Continue(handle, buffer, read);
+			if (read <= 0) {
+				break;
+			}
+
+			int result = MediaInfoLibrary.INSTANCE.Open_Buffer_Continue(handle, buffer, new SizeT(read)).intValue();
 			if ((result & 8) == 8) {
 				break;
 			}
@@ -86,7 +90,7 @@ public class MediaInfo implements Closeable {
 	}
 
 	public synchronized String inform() {
-		return MediaInfoLibrary.INSTANCE.Inform(handle).toString();
+		return MediaInfoLibrary.INSTANCE.Inform(handle, SizeT.ZERO).toString();
 	}
 
 	public String option(String option) {
@@ -106,7 +110,7 @@ public class MediaInfo implements Closeable {
 	}
 
 	public synchronized String get(StreamKind streamKind, int streamNumber, String parameter, InfoKind infoKind, InfoKind searchKind) {
-		return MediaInfoLibrary.INSTANCE.Get(handle, streamKind.ordinal(), streamNumber, new WString(parameter), infoKind.ordinal(), searchKind.ordinal()).toString();
+		return MediaInfoLibrary.INSTANCE.Get(handle, streamKind.ordinal(), new SizeT(streamNumber), new WString(parameter), infoKind.ordinal(), searchKind.ordinal()).toString();
 	}
 
 	public String get(StreamKind streamKind, int streamNumber, int parameterIndex) {
@@ -114,15 +118,15 @@ public class MediaInfo implements Closeable {
 	}
 
 	public synchronized String get(StreamKind streamKind, int streamNumber, int parameterIndex, InfoKind infoKind) {
-		return MediaInfoLibrary.INSTANCE.GetI(handle, streamKind.ordinal(), streamNumber, parameterIndex, infoKind.ordinal()).toString();
+		return MediaInfoLibrary.INSTANCE.GetI(handle, streamKind.ordinal(), new SizeT(streamNumber), new SizeT(parameterIndex), infoKind.ordinal()).toString();
 	}
 
 	public synchronized int streamCount(StreamKind streamKind) {
-		return MediaInfoLibrary.INSTANCE.Count_Get(handle, streamKind.ordinal(), -1);
+		return MediaInfoLibrary.INSTANCE.Count_Get(handle, streamKind.ordinal(), SizeT.MAX).intValue();
 	}
 
 	public synchronized int parameterCount(StreamKind streamKind, int streamNumber) {
-		return MediaInfoLibrary.INSTANCE.Count_Get(handle, streamKind.ordinal(), streamNumber);
+		return MediaInfoLibrary.INSTANCE.Count_Get(handle, streamKind.ordinal(), new SizeT(streamNumber)).intValue();
 	}
 
 	public Map<StreamKind, List<Map<String, String>>> snapshot() {
