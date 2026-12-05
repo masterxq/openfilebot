@@ -99,3 +99,7 @@ Installer packages (from current pipeline):
 
 - Debian `amd64`, `i386`, `armhf`
 - Windows `x64`
+
+## AI-Assisted Development
+
+OpenFileBot is developed with the help of AI tools.
