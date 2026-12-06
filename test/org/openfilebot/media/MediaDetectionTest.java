@@ -2,6 +2,7 @@ package org.openfilebot.media;
 
 import static java.util.Collections.*;
 import static org.junit.Assert.*;
+import static org.openfilebot.MediaTypes.*;
 
 import java.io.File;
 import java.util.Locale;
@@ -9,6 +10,16 @@ import java.util.Locale;
 import org.junit.Test;
 
 public class MediaDetectionTest {
+
+	@Test
+	public void m4bIsAudio() {
+		File m4b = new File("book.m4b");
+
+		assertTrue(AUDIO_FILES.accept(m4b));
+		assertTrue(AUDIO_FILES.accept(new File("BOOK.M4B")));
+		assertFalse(VIDEO_FILES.accept(m4b));
+		assertTrue(new AutoDetection(emptyList(), false, Locale.ENGLISH).isMusic(m4b));
+	}
 
 	@Test
 	public void parseMovieYear() {
