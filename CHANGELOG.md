@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.10
+
+- `.m4b` audiobooks are now recognized as audio files. Autodetection previously did not classify them as music (a parent folder like `audiobooks` was even taken as a series name), and the ID3 Tags datasource filtered them out, so tagged audiobooks produced no match. (#9)
+
 ## 0.9.9
 
 - Fixed MediaInfo returning no streams on Windows 64-bit, which left all media bindings (`{vc}`, `{ac}`, `{vf}`, `{audio}`, `{audioLanguages}`, ...) empty. The native `size_t` parameters of libmediainfo were mapped to Java `int`, and on Windows x64 `(size_t) -1` arrived as `0xFFFFFFFF`, so `Count_Get` always returned 0. Linux was not affected. (#7, #6)
