@@ -61,7 +61,7 @@ public class TMDbClientTest {
 	@Test
 	public void searchByNameMexican() throws Exception {
 		List<Movie> result = db.searchMovie("Suicide Squad", new Locale("es", "MX"));
-		Movie movie = result.get(0);
+		Movie movie = result.stream().filter(it -> it.getTmdbId() == 436969).findFirst().get(); // result order depends on TMDb popularity
 
 		assertEquals("El Escuadrón Suicida", movie.getName());
 		assertEquals(Integer.valueOf(2021), movie.getYear());
