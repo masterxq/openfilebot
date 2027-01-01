@@ -7,6 +7,7 @@ import static org.openfilebot.util.FileUtilities.*;
 import static org.openfilebot.util.ui.SwingUI.*;
 
 import java.awt.Color;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dialog.ModalityType;
 import java.awt.Graphics;
@@ -35,7 +36,6 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
-import javax.swing.JRootPane;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.border.TitledBorder;
@@ -367,9 +367,9 @@ public class SubtitlePanel extends AbstractSearchPanel<SubtitleProvider, Subtitl
 				osdbGroup.add(new LinkButton("Upgrade Account", "Upgrade to increase your download quota", WebServices.OpenSubtitles.getIcon(), URI.create("http://www.opensubtitles.org/en/support")), "spanx 2, tag left");
 			}
 
-			JRootPane container = authPanel.getRootPane();
+			// use content pane because FlatLaf replaces the root pane layout on Windows
+			Container container = authPanel.getContentPane();
 			container.setLayout(new MigLayout("fill, insets dialog"));
-			container.removeAll();
 
 			container.add(osdbGroup, "growx, wrap");
 
