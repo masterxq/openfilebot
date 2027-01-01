@@ -234,12 +234,20 @@ class RenameAction extends AbstractAction {
 
 		@Override
 		public Map<File, File> call(Consumer<String> message, BiConsumer<Long, Long> progress, Supplier<Boolean> cancelled) throws Exception {
+			// weigh progress by file size because large files may take much longer than small files
+			long totalSize = renameMap.keySet().stream().mapToLong(File::length).sum();
+			long processedSize = 0;
+			int index = 0;
+
 			for (Entry<File, File> mapping : renameMap.entrySet()) {
 				if (cancelled.get()) {
 					return renameLog;
 				}
 
-				message.accept(mapping.getKey().getName());
+				message.accept(String.format("%d of %d: %s", ++index, renameMap.size(), mapping.getKey().getName()));
+
+				// file size must be checked before the file is moved
+				long size = mapping.getKey().length();
 
 				// rename file, throw exception on failure
 				File source = mapping.getKey();
@@ -251,6 +259,12 @@ class RenameAction extends AbstractAction {
 
 				// remember successfully renamed matches for history entry and possible revert
 				renameLog.put(mapping.getKey(), mapping.getValue());
+
+				// progress remains indeterminate until the first file is done
+				processedSize += size;
+				if (totalSize > 0) {
+					progress.accept(Math.min(processedSize, totalSize), totalSize);
+				}
 			}
 
 			return renameLog;
