@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.11
+
+- Fixed the OpenSubtitles login dialog on Windows 10/11, which was empty, could not be closed and blocked the main window. (#12)
+- The rename progress dialog now shows the current file number and the overall progress, which is updated after each file. (#11)
+
 ## 0.9.10
 
 - `.m4b` audiobooks are now recognized as audio files. Autodetection previously did not classify them as music (a parent folder like `audiobooks` was even taken as a series name), and the ID3 Tags datasource filtered them out, so tagged audiobooks produced no match. (#9)
